@@ -1,0 +1,59 @@
+name: RTL Simulation CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  verify-pipelined-mips:
+    name: Verify 5-Stage Pipelined MIPS + Hazard Unit + 9/9 Fault Injection
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq iverilog
+          iverilog -V | head -n 1
+
+      - name: Run Unit & Stage Verification (Steps 1-7)
+        run: |
+          set -e
+          mkdir -p sim
+          sed -i 's/\r$//' run_lab.sh lab12_faults.sh
+          for step in 1 2 3 4 5 6 7; do
+            bash run_lab.sh $step | tee /tmp/step_${step}.log
+            ! grep -iE "FAIL|ERROR" /tmp/step_${step}.log
+          done
+
+      - name: Run Complete 5-Stage Pipelined CPU & 7 Benchmark Programs
+        run: |
+          set -e
+          bash run_lab.sh 11 | tee /tmp/lab11.log
+          grep -q "PASS tb_hazard" /tmp/lab11.log
+          grep -q "Simulation succeeded" /tmp/lab11.log
+          PASS_CNT=$(grep -c "^PASS " /tmp/lab11.log || true)
+          echo "Complete processor PASS lines: $PASS_CNT"
+          test "$PASS_CNT" -ge 8
+          ! grep -E "FAIL|ERROR" /tmp/lab11.log
+
+      - name: Run FPGA Board Wrapper Simulation
+        run: |
+          set -e
+          bash run_lab.sh 13 | tee /tmp/lab13.log
+          grep -q "PASS tb_cpu_board" /tmp/lab13.log
+
+      - name: Run 9-Fault RTL Mutation Suite (F1-F9)
+        run: |
+          set -e
+          bash lab12_faults.sh | tee /tmp/faults.log
+          grep -q "none (correct design).*pass pass pass pass pass pass pass" /tmp/faults.log
+          CAUGHT=$(grep -E "^F[1-9] " /tmp/faults.log | grep -c "FAIL" || true)
+          echo "Faults caught: $CAUGHT / 9"
+          test "$CAUGHT" -eq 9
