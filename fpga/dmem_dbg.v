@@ -4,7 +4,7 @@ module dmem_dbg (input         clk, we,
                  output [31:0] rd,
                  input  [5:0]  dbg_wa,          // debug word address
                  output [31:0] dbg_rd);
-  reg [31:0] RAM [0:63];
+  (* ramstyle = "logic" *) reg [31:0] RAM [0:63];
   integer i;
   initial for (i = 0; i < 64; i = i + 1) RAM[i] = 32'b0;
   assign rd     = RAM[a[7:2]];

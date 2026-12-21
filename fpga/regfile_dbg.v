@@ -6,7 +6,7 @@ module regfile_dbg (input         clk,
                     output [31:0] rd1, rd2,
                     input  [4:0]  ra4,          // debug read address
                     output [31:0] rd4);         // debug read data
-  reg [31:0] regs [31:0];
+  (* ramstyle = "logic" *) reg [31:0] regs [31:0];
   integer i;
   initial for (i = 0; i < 32; i = i + 1) regs[i] = 32'b0;   // FPGA power-up value
   always @(negedge clk)

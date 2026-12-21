@@ -3,7 +3,7 @@
 [![RTL Simulation CI](https://github.com/khoanguyen8386/MIPS32-Pipelined-CPU/actions/workflows/ci-sim.yml/badge.svg)](https://github.com/khoanguyen8386/MIPS32-Pipelined-CPU/actions/workflows/ci-sim.yml)
 ![Verilog-2005](https://img.shields.io/badge/HDL-Verilog--2005-0F172A?style=flat-square)
 ![Target FPGA](https://img.shields.io/badge/FPGA-Terasic%20DE2--115%20(EP4CE115F29C7)-1D4ED8?style=flat-square)
-![Fmax](https://img.shields.io/badge/Fmax-237.14%20MHz%20(Slow%2085C)-10B981?style=flat-square)
+![Fmax](https://img.shields.io/badge/Fmax-252.78%20MHz%20(Slow%2085C)-10B981?style=flat-square)
 ![Fault Coverage](https://img.shields.io/badge/Fault%20Coverage-9%2F9%20(100%25)-06B6D4?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-64748B?style=flat-square)
 
@@ -68,12 +68,12 @@ Project: [`quartus/lab7.qpf`](quartus/lab7.qpf) (revision `lab7_de2_115`, top-le
 
 | Quartus Prime 20.1 Metric | Measured Value (`EP4CE115F29C7`) |
 | :--- | :--- |
-| **Total Logic Elements (LEs)** | **`2,969 / 114,480` (3%)** (`2,195` LUTs / `1,983` dedicated registers) |
-| **Total Memory Bits (M9K)** | **`4,096 / 3,981,312` (< 1%)** (`altsyncram` for `dmem_dbg` & `regfile_dbg`) |
+| **Total Logic Elements (LEs)** | **`4,594 / 114,480` (4%)** (`3,779` LUTs / `2,972` dedicated registers) |
+| **Total Memory Bits (M9K)** | **`0 / 3,981,312` (0%)** (Pure flip-flop synthesis via `(* ramstyle = "logic" *)` + `AUTO_RAM_RECOGNITION OFF` to eliminate Cyclone IV dual-clock M9K read-during-write hazard on `negedge` `regfile_dbg` & `dmem_dbg`) |
 | **Total I/O Pins** | **`106 / 529` (20%)** (`HEX7..HEX0` 32-bit, `LEDR[17:0]`, `LEDG[8:0]`, `SW[17:0]`, `KEY[3:0]`) |
-| **Fmax (`clk50`, Slow 1200mV 85°C)** | **`237.14 MHz`** |
-| **Setup / Hold Slack (Slow 85°C)** | **`+15.783 ns` / `+0.402 ns`** (`TNS = 0.000 ns`) |
-| **Setup / Hold Slack (Slow 0°C / Fast 0°C)** | Slow 0°C: `+16.270 ns` / `+0.354 ns` • Fast 0°C: `+17.812 ns` / `+0.181 ns` |
+| **Fmax (`clk50`, Slow 1200mV 85°C)** | **`252.78 MHz`** (Restricted `250.0 MHz` due to max I/O toggle rate) |
+| **Setup / Hold Slack (Slow 85°C)** | **`+16.044 ns` / `+0.404 ns`** (`TNS = 0.000 ns`) |
+| **Setup / Hold Slack (Slow 0°C / Fast 0°C)** | Slow 0°C: `+16.391 ns` / `+0.356 ns` • Fast 0°C: `+17.981 ns` / `+0.184 ns` |
 
 ---
 
